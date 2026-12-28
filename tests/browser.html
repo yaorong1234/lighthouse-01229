@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>LIGHTHOUSE 01229 · 浏览器验收</title>
+<style>
+body{font:16px system-ui;background:#07152a;color:#c4f7f3;margin:16px}
+iframe{border:0;transform:scale(.48);transform-origin:0 0}
+pre{white-space:pre-wrap}button{padding:8px 24px}
+</style>
+<button id="run">运行浏览器断言</button>
+<button id="play">运行一分钟通关测试</button>
+<pre id="report">请保持当前标签可见。约需 8 秒。</pre>
+<iframe title="独立测试场" width="1280" height="720" src="../reference/"></iframe>
+<script>
+const run=document.querySelector('#run'),report=document.querySelector('#report');
+const frame=document.querySelector('iframe'),win=frame.contentWindow;
+const el=id=>win.document.getElementById(id),read=()=>win.readBeacon();
+const log=line=>report.textContent+=line+'\n';
+const check=(ok,name)=>{if(!ok)throw Error(name);};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(fn){
+ const start=performance.now();
+ while(!fn()){check(performance.now()-start<4000,'等待超时 '+fn);await sleep(15);}
+}
+function key(code,down=true){
+ win.dispatchEvent(new win.KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true,cancelable:true}));
+}
+async function layout(w,h){
+ frame.width=w;frame.height=h;
+ await until(()=>win.innerWidth===w&&win.innerHeight===h);
+ await new Promise(resolve=>win.requestAnimationFrame(()=>win.requestAnimationFrame(resolve)));
+ const parts=[...win.document.querySelectorAll('.score,.clock,.end button,#heat,#controls button,#flight span,#field')];
+ const rects=[];
+ for(const e of parts){
+   const r=e.getBoundingClientRect(),label=e.id||e.ariaLabel||e.className||e.innerText;
+   if(!r.width&&e.closest('#flight'))continue;
+   check(r.width>0&&r.height>0&&r.left>=-.5&&r.right<=w+.5&&r.top>=0&&r.bottom<=h,w+' 越界 '+label);
+   check(e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1,w+' 内部溢出 '+label);
+   for(const a of rects)check(a.right<=r.left+.5||r.right<=a.left+.5||a.bottom<=r.top+.5||r.bottom<=a.top+.5,w+' 遮挡 '+label);
+   rects.push(r);
+ }
+ log('PASS '+w+' × '+h+' 可见区域与控件边界');
+}
+run.onclick=async()=>{
+ play.disabled=run.disabled=true;report.textContent='';
+ try{
+  await until(()=>win.readBeacon&&el('arena').clientWidth>0&&!el('launch').disabled);
+  el('restart').click();
+  check(read().tick===0&&el('timer').innerText==='01:00','开始时钟');
+  key('Space');await until(()=>read().locked);
+  key('Space',false);
+  const shots=read().shots;
+  check(shots===5&&el('heatLabel').textContent.includes('过热'),'五发过热');
+  await layout(1280,720);await layout(390,844);
+  await until(()=>!read().locked);
+  check(read().shots===shots&&!read().fire&&read().score===100,'松开、散热与首次计分');
+  key('ArrowLeft');key('KeyA');key('ArrowLeft',false);
+  await until(()=>read().x<340);key('KeyA',false);
+  check(!read().left,'同向双键松开');
+  log('PASS 持续开火、散热、双键、首击');
+  el('pause').click();
+  const a=read();
+  check(a.mode==='paused'&&el('title').textContent==='值守暂停','暂停反馈');
+  await sleep(5050);
+  check(JSON.stringify(a)===JSON.stringify(read()),'暂停期间状态变化');
+  log('PASS 暂停 5 秒，前后均为第 '+a.tick+' 步');
+  el('launch').click();await until(()=>read().tick>a.tick);
+  key('ArrowRight');key('Space');await until(()=>read().bullets>0);
+  key('KeyR');const q=read();
+  check(q.mode==='running'&&q.x===360&&!q.locked&&!q.left&&!q.fire&&!q.right&&
+    ['tick','score','shots','units','bullets','heat','hits','kills','missed','saved'].every(k=>q[k]===0),'非空初始帧');
+  key('ArrowRight',false);key('Space',false);key('KeyR',false);
+  await layout(844,390);await layout(768,1024);await layout(390,844);
+  el('pause').click();log('PASS 重开、输入清除与横竖屏切换');log('ALL PASS');
+ } catch(e){log('FAIL '+e.message);console.error(e);}
+ finally{play.disabled=run.disabled=false;}
+};
+const play=document.querySelector('#play');
+play.onclick=async()=>{
+ run.disabled=play.disabled=true;report.textContent='';
+ let dir=1;
+ try{
+  await until(()=>win.readBeacon&&!el('restart').disabled);
+  await layout(1280,720);
+  el('restart').click();
+  const start=performance.now();
+  while(read().mode==='running'){
+   check(performance.now()-start<75000,'超时');
+   const q=read();
+   if(q.x>=684)dir=-1;
+   if(q.x<=36)dir=1;
+   const fire=q.sight==='drone'&&q.bullets===0;
+   for(const [code,held,next] of [['Space',q.fire,fire],['ArrowLeft',q.left,!fire&&dir<0],['ArrowRight',q.right,!fire&&dir>0]]){
+    if(held!==next)key(code,next);
+   }
+   await new Promise(resolve=>win.requestAnimationFrame(resolve));
+  }
+  const q=read();
+  log(JSON.stringify(q));
+  check(q.mode==='end'&&q.tick===3600&&q.score>=1500&&q.kills+q.missed===47&&q.saved+q.hits===13,'通关');
+  check(el('title').innerText==='值守成功'&&el('timer').innerText==='00:00','结算页');
+  log('PASS 一分钟通关及结算');
+ }catch(e){log('FAIL '+e.message);console.error(e);}
+ finally{run.disabled=play.disabled=false;}
+};
+</script>
+</html>

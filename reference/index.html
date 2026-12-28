@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>灯塔最后一班 · LIGHTHOUSE 01229</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="field"><canvas id="arena" width="720" height="900" aria-label="横移拦截橙色无人机，避开双环救生舱"></canvas></div>
+  <header>
+    <div class="score"><span>得分</span><b id="points">0000</b></div>
+    <div class="clock"><span id="phase">第 1 波 / 3</span><b id="timer">01:00</b></div>
+    <div class="end"><button id="restart" disabled aria-label="重新开始" title="重新开始 R">↻</button><button id="pause" disabled aria-label="暂停" title="暂停 P">Ⅱ</button></div>
+  </header>
+  <div id="flight" hidden><span id="target">目标 1500</span><span>安全通过 <b id="rescued">0</b> 艘</span></div>
+  <section id="panel" aria-labelledby="title">
+    <div class="tag" id="tag">N° 01229 &nbsp; / &nbsp; 灯塔守卫队</div>
+    <h1 id="title">灯塔<span>最后一班</span></h1>
+    <p id="caption">守住航道 60 秒，拿到 1500 分</p>
+    <div id="guide">
+      <div><img src="../inputs/drone.svg" alt="">拦截无人机 <b>+100</b></div>
+      <div><img src="../inputs/pod.svg" alt="">误击救生舱 <b>−150</b></div>
+    </div>
+    <p id="summary"></p>
+    <button id="launch" disabled>开始值守</button>
+    <p id="hint">← → 或 A D 横移　空格射击　松开散热</p>
+  </section>
+  <footer>
+    <div id="heat"><div id="heatLabel">炮温 0%</div><div class="track"><div id="bar"></div></div></div>
+    <div id="controls">
+      <button disabled data-key="left" aria-label="向左移动">◀</button>
+      <button disabled data-key="right" aria-label="向右移动">▶</button>
+      <button disabled data-key="fire" aria-label="开火"><i></i>开火</button>
+    </div>
+  </footer>
+  <div id="live" role="status" aria-live="polite"></div>
+</main>
+<script src="../inputs/scenario.js"></script>
+<script src="engine.js"></script>
+<script src="view.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

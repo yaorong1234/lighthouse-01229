@@ -1,0 +1,10 @@
+{
+  "waves": [
+    {"tick":1,"kind":"drone","x":360,"y":490,"vx":0,"vy":2},
+    {"tick":31,"kind":"drone","x":420,"y":490,"vx":0,"vy":2},
+    {"tick":61,"kind":"drone","x":300,"y":490,"vx":0,"vy":2},
+    {"tick":91,"kind":"pod","x":360,"y":490,"vx":0,"vy":2}
+  ],
+  "controls":[["fire",1,1],["right",18,27],["fire",31,31],["left",48,67],["fire",69,69],["right",78,87],["fire",91,91]],
+  "duration":120
+}

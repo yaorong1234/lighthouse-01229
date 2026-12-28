@@ -1,0 +1,43 @@
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+$ uname -m
+arm64
+$ node --version
+v24.21.0
+$ python3 --version
+Python 3.15.3
+$ node tests/engine.cjs
+PASS contact: stationary, tangent, high speed, diagonal and endpoint
+PASS fixed trajectory, [tick,score] [[15,100],[45,200],[82,300],[105,150]]
+PASS simultaneous and nearest impacts: one bullet, one target, one award
+PASS heat 100 -> 31 -> 30 -> ready, release, steering and clamps
+PASS all 60 objects; tick 3600 counts, subsequent ticks frozen
+PASS sight vs. 170 moving-object simulations
+PASS playable win using ordinary inputs: 4700 points, 0 friendly hits
+$ python3 tests/package.py
+PASS rubric: 18 rows, 8 columns, evidence paths present
+PASS screenshots: 5 at 1280x720, 3 at 390x844
+
+$ python3 -m http.server 8000 --bind 127.0.0.1
+Chromium · /tests/browser.html
+依次点击「运行浏览器断言」及「运行一分钟通关测试」，下列为浏览器标识、按钮和页面输出。
+[ 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '运行一分钟通关测试' ]
+PASS 1280 × 720 可见区域与控件边界
+PASS 390 × 844 可见区域与控件边界
+PASS 持续开火、散热、双键、首击
+PASS 暂停 5 秒，前后均为第 107 步
+PASS 844 × 390 可见区域与控件边界
+PASS 768 × 1024 可见区域与控件边界
+PASS 390 × 844 可见区域与控件边界
+PASS 重开、输入清除与横竖屏切换
+ALL PASS
+
+PASS 1280 × 720 可见区域与控件边界
+{"mode":"end","tick":3600,"score":4700,"heat":0,"locked":false,"saved":13,"hits":0,"kills":47,"missed":0,"sight":null,"x":432,"shots":47,"bullets":0,"units":0,"left":false,"right":false,"fire":false}
+PASS 一分钟通关及结算
+
+Chromium · /reference/
+屏蔽 drone.svg 后按 R，读取提示、重开禁用、开始禁用、模式、步数。
+[ '图形资源加载失败，请保留 inputs 目录并刷新', true, true, 'ready', 0 ]
